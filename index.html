@@ -381,6 +381,12 @@
         </svg>
         <span>复制下载链接</span>
       </button>
+      <a class="btn btn-ghost" id="mirrorBtn" href="#" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>
+        </svg>
+        <span id="mirrorText">手机端下载</span>
+      </a>
     </div>
     <p class="hint" style="margin-top:14px" id="downloadHint">下载后请按下方步骤放入 mods 文件夹。</p>
   </section>
@@ -475,6 +481,8 @@ const CONFIG = {
   fileSize: "29.6 MB",                                   // 文件大小
   fileName: "qiji-sans-0.60.jar",                        // 玩家看到的下载文件名
   downloadUrl: "https://github.com/Shanhu136/qiji-sans/releases/download/v0.60/qiji-sans-0.60.jar", // 下载地址；换成 BBSMC 链接就自动改成跳那边
+  mirrorUrl: "https://wwbbs.lanzouq.com/iWeFC4kbwdij",    // 备用/手机下载地址（蓝奏云，免密）；留空则不显示第二个按钮
+  mirrorLabel: "手机端下载 · 蓝奏云",
   platform: "Minecraft 1.20.1 · Forge 47+",              // 适用游戏版本
   author: "奇迹 Sans 模组",                               // 作者署名
   contact: "",                                           // 反馈方式（QQ/邮箱/群链接），留空则不显示
@@ -542,11 +550,22 @@ const FEEDBACK = {
   btn.setAttribute("download", CONFIG.fileName);
   if (CONFIG.downloadUrl) btn.removeAttribute("download");
 
+  // 备用下载按钮（蓝奏云镜像，国内手机直接用这个）
+  const mirrorBtn = $("mirrorBtn");
+  if (CONFIG.mirrorUrl) {
+    mirrorBtn.href = CONFIG.mirrorUrl;
+    mirrorBtn.target = "_blank";
+    mirrorBtn.rel = "noopener";
+    mirrorBtn.style.display = "";
+    $("mirrorText").textContent = CONFIG.mirrorLabel || "手机端下载";
+  }
+
   // 手机端：微信/QQ 内置浏览器不支持下载大压缩包，给一句提示
   const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   if (isPhone) {
-    $("downloadHint").textContent =
-      "手机点下载若没反应，请用右上角「···」选择在浏览器中打开；" + CONFIG.fileSize + " 的包建议在电脑上下载。";
+    $("downloadHint").textContent = CONFIG.mirrorUrl
+      ? "手机请点「" + (CONFIG.mirrorLabel || "手机端下载") + "」，跳蓝奏云后点下载即可；GitHub 的按钮在国内手机上可能打不开。"
+      : "手机点下载若没反应，请用右上角「···」选择在浏览器中打开；" + CONFIG.fileSize + " 的包建议在电脑上下载。";
   }
 
   $("infoFile").textContent = CONFIG.fileName;
