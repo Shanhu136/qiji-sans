@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>模组下载</title>
+<style>
+  /* ================= 基础 ================= */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #080a10;
+    --bg-soft: #0e1119;
+    --line: rgba(255,255,255,0.09);
+    --line-strong: rgba(255,255,255,0.16);
+    --text: #eef1f7;
+    --text-dim: #98a2b8;
+    --text-faint: #6b7589;
+    --accent: #5eead4;
+    --accent-2: #8b9dff;
+    --radius: 18px;
+    --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", "Source Han Sans SC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: hidden;
+  }
+  /* 背景光晕 + 网格 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(900px 520px at 18% -8%, rgba(94,234,212,0.15), transparent 65%),
+      radial-gradient(760px 460px at 88% 6%, rgba(139,157,255,0.16), transparent 62%),
+      radial-gradient(700px 600px at 50% 108%, rgba(139,157,255,0.10), transparent 70%);
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.030) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.030) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(circle at 50% 20%, #000 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(circle at 50% 20%, #000 0%, transparent 78%);
+  }
+  .wrap { width: min(1080px, 100% - 44px); margin-inline: auto; }
+
+  /* ================= 主视觉背景图 ================= */
+  .bg-art {
+    position: fixed; inset: 0; z-index: -3;
+    background: url("bg.jpg") 30% 6% / cover no-repeat;
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .bg-art::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(8,10,16,0.62) 0%, rgba(8,10,16,0.30) 26%, rgba(8,10,16,0.72) 62%, var(--bg) 92%),
+      linear-gradient(100deg, rgba(8,10,16,0.88) 0%, rgba(8,10,16,0.58) 32%, rgba(8,10,16,0.14) 60%, rgba(8,10,16,0) 100%),
+      radial-gradient(1100px 620px at 78% 18%, rgba(8,10,16,0.28), transparent 70%);
+  }
+
+  /* ================= 顶部导航 ================= */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(8,10,16,0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; height: 62px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 9px; flex: 0 0 auto;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 800; color: #06121a;
+  }
+  .brand-name {
+    font-weight: 700; font-size: 15px; letter-spacing: .2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .nav-right { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    padding: 4px 11px; font-size: 12px; color: var(--text-dim);
+    background: rgba(255,255,255,0.03);
+  }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  /* ================= 首屏 ================= */
+  .hero { padding: 78px 0 40px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid rgba(94,234,212,0.28);
+    background: rgba(94,234,212,0.07);
+    color: var(--accent);
+    border-radius: 999px; padding: 5px 13px;
+    font-size: 12px; letter-spacing: 1.4px; text-transform: uppercase;
+    font-weight: 600;
+  }
+  h1 {
+    font-size: clamp(38px, 7vw, 68px);
+    line-height: 1.12; letter-spacing: -1.2px;
+    margin: 20px 0 16px; font-weight: 800;
+    word-break: break-word;
+  }
+  h1 .grad {
+    background: linear-gradient(100deg, var(--accent) 0%, #bfe9ff 42%, var(--accent-2) 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+  }
+  .tagline { color: var(--text-dim); font-size: 17px; max-width: 640px; }
+
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 0; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    border: 1px solid var(--line); border-radius: 10px;
+    background: rgba(255,255,255,0.035);
+    padding: 6px 12px; font-size: 13px; color: var(--text-dim);
+  }
+  .chip b { color: var(--text); font-weight: 600; }
+
+  /* ================= 按钮 ================= */
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    border-radius: 14px; padding: 15px 28px;
+    font-size: 16px; font-weight: 700; font-family: inherit;
+    text-decoration: none; cursor: pointer; border: 1px solid transparent;
+    transition: transform .16s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    color: #05141a;
+    background: linear-gradient(135deg, var(--accent), #9ff7e6 45%, var(--accent-2));
+    box-shadow: 0 12px 34px -12px rgba(94,234,212,0.65), 0 0 0 1px rgba(255,255,255,0.14) inset;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 18px 40px -14px rgba(94,234,212,0.8), 0 0 0 1px rgba(255,255,255,0.2) inset; }
+  .btn-ghost {
+    color: var(--text); background: rgba(255,255,255,0.04);
+    border-color: var(--line-strong);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.09); transform: translateY(-2px); }
+  .btn svg { width: 18px; height: 18px; flex: 0 0 auto; }
+  .hint { color: var(--text-faint); font-size: 13px; }
+
+  /* ================= 卡片 / 区块 ================= */
+  section.block { padding: 34px 0; }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018));
+    padding: 26px 26px;
+    box-shadow: 0 24px 60px -40px rgba(0,0,0,0.9);
+  }
+  .card-title {
+    display: flex; align-items: center; gap: 9px;
+    font-size: 13px; letter-spacing: 1.3px; text-transform: uppercase;
+    color: var(--text-faint); font-weight: 700; margin-bottom: 18px;
+  }
+  .card-title::before {
+    content: ""; width: 3px; height: 13px; border-radius: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+  }
+
+  /* 文件信息表 */
+  .info-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1px; background: var(--line);
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  }
+  .info-cell { background: #0b0e15; padding: 15px 17px; }
+  .info-key { display: block; font-size: 12px; color: var(--text-faint); margin-bottom: 3px; letter-spacing: .4px; }
+  .info-val { display: block; font-size: 15px; font-weight: 600; word-break: break-all; }
+  .info-val.mono { font-family: var(--mono); font-size: 13.5px; }
+
+  /* 安装步骤 */
+  .steps { display: grid; gap: 14px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; }
+  .step-no {
+    flex: 0 0 auto; width: 26px; height: 26px; border-radius: 8px;
+    display: grid; place-items: center; font-size: 13px; font-weight: 700;
+    color: var(--accent); background: rgba(94,234,212,0.1);
+    border: 1px solid rgba(94,234,212,0.28);
+  }
+  .step-text { color: #d6dcea; font-size: 15px; }
+  .step-text code {
+    font-family: var(--mono); font-size: 13px;
+    background: rgba(255,255,255,0.07); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1px 6px; color: var(--accent);
+  }
+
+  /* 更新日志 */
+  .log-item { display: flex; gap: 16px; padding: 16px 0; border-top: 1px dashed var(--line); }
+  .log-item:first-of-type { border-top: 0; padding-top: 0; }
+  .log-side { flex: 0 0 108px; }
+  .log-ver { display: block; font-weight: 700; font-size: 15px; }
+  .log-date { display: block; font-size: 12px; color: var(--text-faint); font-family: var(--mono); }
+  .log-list { list-style: none; display: grid; gap: 6px; }
+  .log-list li { position: relative; padding-left: 15px; color: #c9d1e0; font-size: 14.5px; }
+  .log-list li::before {
+    content: ""; position: absolute; left: 0; top: 10px;
+    width: 5px; height: 5px; border-radius: 50%; background: var(--accent-2); opacity: .85;
+  }
+
+  /* ================= 建议留言板 ================= */
+  .btn-sm { padding: 11px 22px; font-size: 14.5px; border-radius: 11px; }
+  .fb-form { display: grid; gap: 14px; }
+  .field { display: grid; gap: 7px; }
+  .field label { font-size: 12.5px; color: var(--text-faint); letter-spacing: .4px; }
+  .fb-input {
+    width: 100%; font-family: inherit; font-size: 15px; line-height: 1.6;
+    color: var(--text); background: rgba(255,255,255,0.045);
+    border: 1px solid var(--line-strong); border-radius: 12px;
+    padding: 12px 14px; outline: none; resize: vertical;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+  .fb-input::placeholder { color: #59637a; }
+  .fb-input:focus { border-color: rgba(94,234,212,0.55); box-shadow: 0 0 0 3px rgba(94,234,212,0.12); }
+  .fb-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .counter { font-size: 12.5px; color: var(--text-faint); font-family: var(--mono); }
+  .fb-list { display: grid; gap: 12px; margin-top: 24px; }
+  .fb-item {
+    border: 1px solid var(--line); background: rgba(255,255,255,0.028);
+    border-radius: 14px; padding: 14px 16px;
+  }
+  .fb-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; flex-wrap: wrap; }
+  .fb-name { font-weight: 700; font-size: 14px; color: var(--accent); }
+  .fb-time { font-size: 12px; color: var(--text-faint); font-family: var(--mono); }
+  .fb-text { font-size: 14.5px; color: #cfd7e6; white-space: pre-wrap; word-break: break-word; }
+  .fb-note { font-size: 14px; color: var(--text-faint); text-align: center; padding: 16px 0; }
+  .fb-note code {
+    font-family: var(--mono); font-size: 12.5px; color: var(--accent);
+    background: rgba(255,255,255,0.07); border: 1px solid var(--line);
+    border-radius: 6px; padding: 1px 6px;
+  }
+  .fb-divider { height: 1px; background: var(--line); margin: 24px 0 4px; }
+
+  footer {
+    margin-top: 30px; padding: 30px 0 46px;
+    border-top: 1px solid var(--line);
+    color: var(--text-faint); font-size: 13px;
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center;
+  }
+  footer a { color: var(--text-dim); text-decoration: none; }
+  footer a:hover { color: var(--accent); }
+
+  /* 复制提示 */
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 20px);
+    background: #10151f; border: 1px solid var(--line-strong);
+    color: var(--text); padding: 11px 20px; border-radius: 12px;
+    font-size: 14px; opacity: 0; pointer-events: none;
+    transition: opacity .22s ease, transform .22s ease;
+    box-shadow: 0 20px 50px -20px rgba(0,0,0,0.9); z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 620px) {
+    .hero { padding: 52px 0 28px; }
+    .card { padding: 20px 18px; }
+    .btn { width: 100%; }
+    .log-side { flex: 0 0 84px; }
+    .brand-name { max-width: 130px; }
+  }
+
+  /* ================= 手机端专门适配（放在最后，确保覆盖上面的规则）================= */
+  @media (max-width: 720px) {
+    .bg-art { opacity: 0.36; background-position: 58% 0; background-size: cover; }
+    .bg-art::after {
+      background:
+        linear-gradient(180deg, rgba(8,10,16,0.58) 0%, rgba(8,10,16,0.42) 40%, rgba(8,10,16,0.72) 66%, var(--bg) 90%),
+        linear-gradient(180deg, rgba(8,10,16,0.30), rgba(8,10,16,0.10));
+    }
+  }
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 32px); }
+    .hero { padding: 32px 0 20px; }
+    h1 { font-size: clamp(24px, 7.8vw, 30px); letter-spacing: -0.3px; line-height: 1.22; margin: 14px 0 12px; }
+    .tagline { font-size: 14.5px; line-height: 1.65; }
+    .hint { color: #939db2; font-size: 12.5px; }
+    .meta-row { gap: 6px; margin-top: 18px; }
+    .chip { font-size: 12.5px; padding: 5px 10px; }
+    .actions { gap: 10px; margin-top: 22px; }
+    .actions .btn { flex: 1 1 100%; width: 100%; padding: 14px 14px; font-size: 14.5px; white-space: normal; min-height: 50px; }
+    section.block { padding: 22px 0; }
+    .card { padding: 18px 15px; border-radius: 16px; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .info-cell { padding: 12px 13px; }
+    .info-key { font-size: 11.5px; }
+    .info-val { font-size: 14px; }
+    .info-val.mono { font-size: 12.5px; }
+    .step { gap: 10px; }
+    .step-text { font-size: 14px; }
+    .step-text code { font-size: 12px; }
+    .log-item { flex-direction: column; gap: 2px; padding: 13px 0; }
+    .log-side { flex: 0 0 auto; display: flex; align-items: baseline; gap: 8px; }
+    .log-ver { font-size: 14px; }
+    .log-date { display: inline; }
+    .log-list { gap: 5px; margin-top: 4px; }
+    .log-list li { font-size: 13.5px; }
+    /* iOS 输入框字号低于 16px 时，聚焦会被强制放大整页 */
+    .fb-input { font-size: 16px; padding: 11px 13px; }
+    .field label { font-size: 12px; }
+    .fb-head { gap: 6px; }
+    .fb-text { font-size: 14px; }
+    .fb-foot { gap: 10px; }
+    .fb-foot .btn { width: 100%; padding: 13px 16px; font-size: 15px; min-height: 48px; }
+    footer { padding: 22px 0 34px; font-size: 12.5px; gap: 6px; }
+    .toast { left: 16px; right: 16px; transform: translateY(20px); bottom: 24px; text-align: center; }
+    .toast.show { transform: translateY(0); }
+  }
+  /* 屏幕更窄时（iPhone SE / 小屏安卓）进一步收紧 */
+  @media (max-width: 380px) {
+    .wrap { width: calc(100% - 24px); }
+    h1 { font-size: 23px; }
+    .tagline { font-size: 14px; }
+    .card { padding: 16px 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-art" aria-hidden="true"></div>
+
+<!-- ============ 顶部 ============ -->
+<header class="nav">
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <div class="brand-mark">M</div>
+      <span class="brand-name" id="navName">模组名</span>
+    </div>
+    <div class="nav-right">
+      <span class="pill"><span class="dot"></span><span id="navVersion">v1.0.0</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 首屏 ============ -->
+  <section class="hero">
+    <span class="eyebrow">Mod Download</span>
+    <h1><span class="grad" id="heroName">我的模组</span></h1>
+    <p class="tagline" id="tagline">一句话说明这个模组做了什么。</p>
+
+    <div class="meta-row">
+      <span class="chip"><b id="chipVersion">v1.0.0</b></span>
+      <span class="chip">文件大小 <b id="chipSize">—</b></span>
+      <span class="chip">更新于 <b id="chipDate">—</b></span>
+      <span class="chip" id="chipPlatform">适用版本 <b>—</b></span>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-primary" id="downloadBtn" href="#" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/>
+        </svg>
+        <span id="downloadText">下载模组</span>
+      </a>
+      <button class="btn btn-ghost" id="copyBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H5.5A2.5 2.5 0 0 0 3 5.5v7A2.5 2.5 0 0 0 5.5 15"/>
+        </svg>
+        <span>复制下载链接</span>
+      </button>
+    </div>
+    <p class="hint" style="margin-top:14px" id="downloadHint">下载后请按下方步骤放入 mods 文件夹。</p>
+  </section>
+
+  <!-- ============ 文件信息 ============ -->
+  <section class="block">
+    <div class="card">
+      <div class="card-title">文件信息</div>
+      <div class="info-grid">
+        <div class="info-cell">
+          <span class="info-key">文件名</span>
+          <span class="info-val mono" id="infoFile">——</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-key">版本</span>
+          <span class="info-val" id="infoVersion">——</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-key">文件大小</span>
+          <span class="info-val" id="infoSize">——</span>
+        </div>
+        <div class="info-cell">
+          <span class="info-key">发布日期</span>
+          <span class="info-val" id="infoDate">——</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 安装步骤 ============ -->
+  <section class="block">
+    <div class="card">
+      <div class="card-title">安装方法</div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <!-- ============ 更新日志 ============ -->
+  <section class="block">
+    <div class="card">
+      <div class="card-title">更新日志</div>
+      <div id="changelog"></div>
+    </div>
+  </section>
+
+  <!-- ============ 大家的建议 ============ -->
+  <section class="block" id="feedback">
+    <div class="card">
+      <div class="card-title">大家的建议</div>
+      <p class="fb-note" id="fbNote" hidden></p>
+
+      <form class="fb-form" id="fbForm" autocomplete="off">
+        <div class="field">
+          <label for="fbName">昵称（可以不填）</label>
+          <input class="fb-input" id="fbName" type="text" maxlength="20" placeholder="匿名玩家">
+        </div>
+        <div class="field">
+          <label for="fbContent">对这个模组的建议</label>
+          <textarea class="fb-input" id="fbContent" rows="4" maxlength="300" placeholder="例如：希望技能冷却短一点、某个模型会穿模、想加一个新招式……"></textarea>
+        </div>
+        <input class="fb-input" id="fbTrap" type="text" tabindex="-1" autocomplete="off" aria-hidden="true"
+               style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+        <div class="fb-foot">
+          <span class="counter" id="fbCounter">0 / 300</span>
+          <button class="btn btn-primary btn-sm" id="fbSubmit" type="submit"><span>提交建议</span></button>
+        </div>
+      </form>
+
+      <div class="fb-divider"></div>
+      <div class="fb-list" id="fbList"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="footLeft">© 2026 作者 · 保留所有权利</span>
+    <span id="footRight"></span>
+  </footer>
+</main>
+
+<div class="toast" id="toast">链接已复制</div>
+
+<script>
+/* =====================================================================
+   ★★★ 你只需要改这一块 ★★★
+   把下面每一项的内容换成你自己的信息即可，改完保存、重新上传就行。
+   ===================================================================== */
+const CONFIG = {
+  modName: "苍穹与我，书绘你的奇迹",                       // 模组名称
+  tagline: "右键奇迹之花变身为兜帽角色，开启像素状态面板和三个技能：Z 投出青蓝飞刃唤出龙炮，X 释放青蓝骨堆，C 隐身后左键发动闪光突击。",  // 副标题简介
+  version: "v0.60",                                      // 版本号
+  releaseDate: "2026-12-20",                             // 发布日期
+  fileSize: "75.3 MB",                                   // 文件大小
+  fileName: "奇迹sans模组.zip",                           // 上传的模组文件名，必须和实际文件一字不差
+  platform: "Minecraft 1.20.1 · Forge 47+",              // 适用游戏版本
+  author: "奇迹 Sans 模组",                               // 作者署名
+  contact: "",                                           // 反馈方式（QQ/邮箱/群链接），留空则不显示
+
+  // 安装步骤（增删都行，每项一句话）
+  install: [
+    "准备好 Minecraft 1.20.1，并安装 Forge 47 或更高版本。",
+    "下载上面的「奇迹sans模组.zip」，右键解压，里面是三个 jar 文件。",
+    "只挑一个用：「奇迹sans 0.60.jar」是最新版。三个 jar 同时装会互相冲突，游戏会打不开。",
+    "把挑好的 jar 复制进 .minecraft/mods 文件夹。注意放的是 jar，不是 .zip 压缩包——压缩包直接扔进去游戏不认。",
+    "启动游戏，进入存档后右键奇迹之花即可变身，技能键为 Z / X / C。"
+  ],
+
+  // 更新日志（最新版本写在最上面）
+  changelog: [
+    {
+      version: "v0.60",
+      date: "2026-12-20",
+      items: [
+        "当前最新版：三技能（Z 青蓝飞刃、X 青蓝骨堆、C 隐身接闪光突击）与 KR 机制",
+        "压缩包内附旧版本「奇迹再现！！！.jar」「奇迹sans.jar」，供回退使用"
+      ]
+    }
+  ]
+};
+/* =====================================================================
+   ★★ 建议留言板需要接一个免费数据库（Supabase），两个空填上就能用 ★★
+   1. 去 supabase.com 注册免费账号，新建一个项目；
+   2. 左侧 SQL Editor 里粘进「使用说明.md」中的那段 SQL，点 Run；
+   3. 左侧 Project Settings → API，复制 Project URL 和 anon public 密钥，填到下面。
+   不填也能正常打开网页，只是留言板会提示没接通。
+   ===================================================================== */
+const FEEDBACK = {
+  supabaseUrl: "https://wsfljhvyukvlgaiyaqbj.supabase.co",   // 形如 https://abcdefgh.supabase.co
+  supabaseKey: "sb_publishable_oYrCo9-MX4MBzq4RLFYYDA_dWRwxwI0",  // 可公开的 publishable / anon key
+  table: "suggestions"  // 表名，不用改
+};
+
+/* ===================== 下面不用改 ===================== */
+
+(function () {
+  const $ = (id) => document.getElementById(id);
+
+  document.title = CONFIG.modName + " " + CONFIG.version + " 下载";
+  $("navName").textContent = CONFIG.modName;
+  $("navVersion").textContent = CONFIG.version;
+  $("heroName").textContent = CONFIG.modName;
+  $("tagline").textContent = CONFIG.tagline;
+  $("chipVersion").textContent = CONFIG.version;
+  $("chipSize").textContent = CONFIG.fileSize;
+  $("chipDate").textContent = CONFIG.releaseDate;
+  $("downloadText").textContent = "下载 " + CONFIG.fileName;
+
+  const platformChip = $("chipPlatform");
+  if (CONFIG.platform) {
+    platformChip.innerHTML = '';
+    const label = document.createElement("span");
+    label.textContent = CONFIG.platform;
+    platformChip.appendChild(label);
+  } else {
+    platformChip.remove();
+  }
+
+  const btn = $("downloadBtn");
+  btn.href = "./" + encodeURIComponent(CONFIG.fileName);
+  btn.setAttribute("download", CONFIG.fileName);
+
+  // 手机端：微信/QQ 内置浏览器不支持下载大压缩包，给一句提示
+  const isPhone = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  if (isPhone) {
+    $("downloadHint").textContent =
+      "手机点下载若没反应，请用右上角「···」选择在浏览器中打开；" + CONFIG.fileSize + " 的包建议在电脑上下载。";
+  }
+
+  $("infoFile").textContent = CONFIG.fileName;
+  $("infoVersion").textContent = CONFIG.version;
+  $("infoSize").textContent = CONFIG.fileSize;
+  $("infoDate").textContent = CONFIG.releaseDate;
+
+  // 安装步骤
+  const stepsBox = $("steps");
+  CONFIG.install.forEach(function (text, i) {
+    const row = document.createElement("div");
+    row.className = "step";
+    const no = document.createElement("div");
+    no.className = "step-no";
+    no.textContent = String(i + 1);
+    const p = document.createElement("div");
+    p.className = "step-text";
+    p.textContent = text;
+    row.appendChild(no);
+    row.appendChild(p);
+    stepsBox.appendChild(row);
+  });
+
+  // 更新日志
+  const logBox = $("changelog");
+  CONFIG.changelog.forEach(function (log) {
+    const item = document.createElement("div");
+    item.className = "log-item";
+
+    const side = document.createElement("div");
+    side.className = "log-side";
+    const v = document.createElement("span");
+    v.className = "log-ver";
+    v.textContent = log.version;
+    const d = document.createElement("span");
+    d.className = "log-date";
+    d.textContent = log.date;
+    side.appendChild(v);
+    side.appendChild(d);
+
+    const list = document.createElement("ul");
+    list.className = "log-list";
+    log.items.forEach(function (t) {
+      const li = document.createElement("li");
+      li.textContent = t;
+      list.appendChild(li);
+    });
+
+    item.appendChild(side);
+    item.appendChild(list);
+    logBox.appendChild(item);
+  });
+
+  // 页脚
+  const year = new Date().getFullYear();
+  $("footLeft").textContent = "© " + year + " " + CONFIG.author + " · 保留所有权利";
+  const right = $("footRight");
+  if (CONFIG.contact) {
+    right.textContent = "反馈：" + CONFIG.contact;
+  } else {
+    right.textContent = "感谢下载与支持";
+  }
+
+  // 复制链接
+  const toast = $("toast");
+  let timer = null;
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(timer);
+    timer = setTimeout(function () { toast.classList.remove("show"); }, 1900);
+  }
+  $("copyBtn").addEventListener("click", async function () {
+    const url = location.href.split("#")[0];
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast("链接已复制，可以发给朋友了");
+    } catch (e) {
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("链接已复制，可以发给朋友了"); }
+      catch (err) { showToast("复制失败，请手动复制地址栏链接"); }
+      document.body.removeChild(ta);
+    }
+  });
+})();
+
+/* ===================== 建议留言板 ===================== */
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const form = $("fbForm");
+  const list = $("fbList");
+  const note = $("fbNote");
+  const contentEl = $("fbContent");
+  const nameEl = $("fbName");
+  const trapEl = $("fbTrap");
+  const counter = $("fbCounter");
+  const submitBtn = $("fbSubmit");
+  const submitLabel = submitBtn.querySelector("span");
+
+  const configured = !!(FEEDBACK.supabaseUrl && FEEDBACK.supabaseKey);
+  const base = configured
+    ? FEEDBACK.supabaseUrl.replace(/\/+$/, "") + "/rest/v1/" + FEEDBACK.table
+    : "";
+  const authHeaders = configured
+    ? { apikey: FEEDBACK.supabaseKey, Authorization: "Bearer " + FEEDBACK.supabaseKey }
+    : {};
+
+  // 复制提示
+  const toast = $("toast");
+  let toastTimer = null;
+  function tip(msg) {
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2200);
+  }
+
+  // 字数统计
+  contentEl.addEventListener("input", function () {
+    counter.textContent = contentEl.value.length + " / 300";
+  });
+
+  function fmtTime(iso) {
+    const t = new Date(iso).getTime();
+    if (isNaN(t)) return "";
+    const diff = Date.now() - t;
+    if (diff < 60e3) return "刚刚";
+    if (diff < 3600e3) return Math.floor(diff / 60e3) + " 分钟前";
+    if (diff < 864e5) return Math.floor(diff / 3600e3) + " 小时前";
+    if (diff < 7 * 864e5) return Math.floor(diff / 864e5) + " 天前";
+    const d = new Date(t);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+
+  function renderItems(items) {
+    list.innerHTML = "";
+    if (!items || !items.length) {
+      const empty = document.createElement("p");
+      empty.className = "fb-note";
+      empty.textContent = "还没有人留言，来当第一个吧。";
+      list.appendChild(empty);
+      return;
+    }
+    items.forEach(function (it) {
+      const box = document.createElement("div");
+      box.className = "fb-item";
+
+      const head = document.createElement("div");
+      head.className = "fb-head";
+      const who = document.createElement("span");
+      who.className = "fb-name";
+      who.textContent = (it.name && String(it.name).trim()) || "匿名玩家";
+      const when = document.createElement("span");
+      when.className = "fb-time";
+      when.textContent = fmtTime(it.created_at);
+      head.appendChild(who);
+      head.appendChild(when);
+
+      const body = document.createElement("div");
+      body.className = "fb-text";
+      body.textContent = it.content;
+
+      box.appendChild(head);
+      box.appendChild(body);
+      list.appendChild(box);
+    });
+  }
+
+  function placeholder(text) {
+    list.innerHTML = "";
+    const p = document.createElement("p");
+    p.className = "fb-note";
+    p.textContent = text;
+    list.appendChild(p);
+  }
+
+  async function load() {
+    if (!configured) {
+      placeholder("留言板接通数据库后，这里会按时间显示大家的建议。");
+      return;
+    }
+    placeholder("正在加载大家的建议……");
+    try {
+      const res = await fetch(
+        base + "?select=name,content,created_at&order=created_at.desc&limit=100",
+        { headers: authHeaders }
+      );
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      renderItems(await res.json());
+    } catch (err) {
+      placeholder("建议列表暂时加载不出来，刷新页面试试。");
+    }
+  }
+
+  if (!configured) {
+    note.hidden = false;
+    note.textContent = "留言板还没接通数据库：把 index.html 里 FEEDBACK 的地址和密钥填上即可，" +
+      "步骤见同一目录下的「使用说明.md」。";
+    form.style.display = "none";
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (!configured) {
+      tip("留言板还没接通数据库，先看使用说明配置一下");
+      return;
+    }
+    if (trapEl.value) return; // 机器人填了隐藏框
+
+    const content = contentEl.value.trim();
+    if (content.length < 2) {
+      tip("再多写几个字吧");
+      contentEl.focus();
+      return;
+    }
+    const last = Number(localStorage.getItem("fb_last") || 0);
+    if (Date.now() - last < 60000) {
+      tip("提交太快啦，等一分钟再发");
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitLabel.textContent = "提交中…";
+    try {
+      const res = await fetch(base, {
+        method: "POST",
+        headers: Object.assign(
+          { "Content-Type": "application/json", Prefer: "return=minimal" },
+          authHeaders
+        ),
+        body: JSON.stringify({
+          name: nameEl.value.trim().slice(0, 20),
+          content: content
+        })
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      localStorage.setItem("fb_last", String(Date.now()));
+      contentEl.value = "";
+      counter.textContent = "0 / 300";
+      tip("收到啦，谢谢你的建议！");
+      await load();
+    } catch (err) {
+      tip("提交失败，可能是网络问题，过会儿再试");
+    } finally {
+      submitBtn.disabled = false;
+      submitLabel.textContent = "提交建议";
+    }
+  });
+
+  load();
+})();
+</script>
+</body>
+</html>
